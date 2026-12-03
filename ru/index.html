@@ -85,6 +85,11 @@
   .tile .cap b { font-weight: 600; }
   .tile .cap span { color: var(--muted); }
   .tile.hide { display: none; }
+  /* switching the filter: the tiles on screen dissolve (swap), the set is changed with transitions off (jump),
+     then the new tiles fade in where they stand (flat: no rise) */
+  .grid.swap .tile { opacity: 0; transition: opacity .28s ease; transition-delay: 0s; }
+  .grid.jump .tile { transition: none; }
+  .tile.flat { transform: none; }
 
   @media (min-width: 901px) {
     .grid { grid-template-columns: 1fr 1fr; gap: 32px 20px; }
@@ -202,16 +207,39 @@
 <script>
   const btns = [...document.querySelectorAll('#filters button')];
   const tiles = [...document.querySelectorAll('.tile')];
-  btns.forEach(b => b.onclick = () => {
-    btns.forEach(x => x.classList.toggle('on', x === b));
-    const f = b.dataset.f;
-    tiles.forEach(t => t.classList.toggle('hide', f !== 'all' && t.dataset.f !== f));
-  });
-
   // Reveal on scroll: tiles get a small stagger within the same row so they don't all pop at once
   const io = new IntersectionObserver(entries => entries.forEach(en => {
     if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
   }), { rootMargin: '0px 0px -10% 0px' });
+
+  // Filter: the tiles on screen dissolve, then the chosen ones come in the way tiles do on scroll
+  const grid = tiles[0].parentElement, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let swapTimer = 0;
+  btns.forEach(b => b.onclick = () => {
+    if (b.classList.contains('on')) return;
+    btns.forEach(x => x.classList.toggle('on', x === b));
+    const f = b.dataset.f, shown = t => f === 'all' || t.dataset.f === f;
+    if (calm) { tiles.forEach(t => t.classList.toggle('hide', !shown(t))); return; }
+    clearTimeout(swapTimer);
+    grid.classList.add('swap');
+    swapTimer = setTimeout(() => {
+      let n = 0;
+      grid.classList.add('jump');
+      tiles.forEach(t => {
+        t.classList.toggle('hide', !shown(t));
+        t.classList.remove('in', 'flat');
+        io.unobserve(t);
+        if (shown(t)) t.style.setProperty('--d', (n++ % 2) * .08 + 's');
+      });
+      grid.classList.remove('swap');
+      // after a filter switch tiles only fade in, without the rise: at once if they are on screen, on scroll if further down
+      const edge = innerHeight * .9;
+      tiles.forEach(t => { if (shown(t)) t.classList.add('flat'); });
+      void grid.offsetWidth;                     // apply the hidden starting state before transitions are back on
+      grid.classList.remove('jump');
+      tiles.forEach(t => { if (!shown(t)) return; if (t.getBoundingClientRect().top < edge) t.classList.add('in'); else io.observe(t); });
+    }, 280);
+  });
   tiles.forEach((t, i) => { t.classList.add('reveal'); t.style.setProperty('--d', (i % 3) * .08 + 's'); io.observe(t); });
   io.observe(document.getElementById('about'));
 
