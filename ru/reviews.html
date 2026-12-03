@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.lang');if(a){try{localStorage.setItem('lang',a.getAttribute('href').indexOf('/ru/')===0?'ru':'en')}catch(x){}}});</script>
+<!-- phones must not turn plain text into links: "2026 ... Del Rio" in the footer was read as a street address and linked to a map -->
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <title>Отзывы · Елизавета Вавилова дель Рио</title>
 <meta name="description" content="Что клиенты и коллеги говорят о работе со мной.">
 <link rel="canonical" href="https://norklydesign.com/ru/reviews.html">

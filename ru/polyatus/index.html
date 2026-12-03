@@ -20,6 +20,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<!-- phones must not turn plain text into links: "2026 ... Del Rio" in the footer was read as a street address and linked to a map -->
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <title>Полятус и Синчук · Елизавета Вавилова дель Рио</title>
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -362,7 +364,7 @@ const projects = {
       [{ box: { front: 'relaxika-box-front.webp', back: 'relaxika-box-back.webp', right: 'relaxika-box-right.webp', left: 'relaxika-box-left.webp', top: 'relaxika-box-top.png', bottom: 'relaxika-box-bottom.png' },
          w: 635, h: 2000, d: 635, lit: 'front back top bottom', cap: 'Thermos packaging, series 102: a box that can be turned to see every side' }],
       [[1.53, 'Thermos series 101 and 102: zigzag and circles', 'relaxika-1-1.jpg', true], [1.6, 'Thermos series 201 and 301: squares and stripes', 'relaxika-1-2.jpg', true]],
-      [[1.94, 'Thermal mug packaging in navy and cream', 'relaxika-2.jpg', true], [1.43, 'Kitchen knife packaging', 'relaxika-3.jpg', true]],
+      [[1.5, 'Thermal mug packaging in navy and cream', 'relaxika-2.jpg', true], [1.43, 'Kitchen knife packaging', 'relaxika-3.jpg', true]],
     ],
     ru: {
       cat: 'Айдентика', title: 'Relaxika: смелый бренд термопосуды для активного молодого поколения',
@@ -596,7 +598,7 @@ const order = ['retail', 'mamoy', 'relaxika', 'polyatus', 'hotdog', 'sungir', 'b
 
 /* ---------- render ---------- */
 /* bump ASSET_V whenever image files are replaced under the same name, so browsers drop the cached copy */
-const ASSET_V = '22';
+const ASSET_V = '23';
 const id = 'polyatus';
 const base = projects[id] || projects[order[0]];
 const key = projects[id] ? id : order[0];
