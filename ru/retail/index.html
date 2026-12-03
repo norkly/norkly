@@ -89,6 +89,30 @@
   .cover { overflow: hidden; }
   .gallery { margin-top: 48px; }
 
+  /* box3d: a packaging box made of six face images with CSS 3D, no library; the script at the end of the page turns it.
+     --w / --h / --d are the proportions of the box, --u is the width of its front face on screen */
+  .box3d { --u: clamp(118px, 13vw, 172px); --W: var(--u); --H: calc(var(--u) * var(--h) / var(--w)); --D: calc(var(--u) * var(--d) / var(--w));
+    position: relative; grid-column: 1 / -1; flex: 1 1 100%; height: calc(var(--H) + 190px); perspective: 1500px;
+    cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  .box3d.drag { cursor: grabbing; }
+  .box3d-body { position: absolute; left: 50%; top: calc(50% - 16px); width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(-12deg) rotateY(-32deg); }
+  .box3d-face { position: absolute; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; outline: 1px solid transparent; }
+  .box3d-face img { display: block; width: 100%; height: 100%; pointer-events: none; -webkit-user-drag: none; }
+  /* the darker a face is turned away from the light, the more of this black layer shows */
+  .box3d-face i { position: absolute; inset: 0; background: #000; opacity: 0; }
+  .box3d-face.f-front, .box3d-face.f-back { width: var(--W); height: var(--H); left: calc(var(--W) / -2); top: calc(var(--H) / -2); }
+  .box3d-face.f-left, .box3d-face.f-right { width: var(--D); height: var(--H); left: calc(var(--D) / -2); top: calc(var(--H) / -2); }
+  .box3d-face.f-top, .box3d-face.f-bottom { width: var(--W); height: var(--D); left: calc(var(--W) / -2); top: calc(var(--D) / -2); }
+  .box3d-face.f-front { transform: translateZ(calc(var(--D) / 2)); }
+  .box3d-face.f-back { transform: rotateY(180deg) translateZ(calc(var(--D) / 2)); }
+  .box3d-face.f-right { transform: rotateY(90deg) translateZ(calc(var(--W) / 2)); }
+  .box3d-face.f-left { transform: rotateY(-90deg) translateZ(calc(var(--W) / 2)); }
+  .box3d-face.f-top { transform: rotateX(90deg) translateZ(calc(var(--H) / 2)); }
+  .box3d-face.f-bottom { transform: rotateX(-90deg) translateZ(calc(var(--H) / 2)); }
+  .box3d-shadow { position: absolute; left: 50%; top: calc(50% - 16px + var(--H) / 2 - var(--W) * .12); width: calc(var(--W) * 2); height: calc(var(--W) * .42);
+    background: radial-gradient(closest-side, rgba(0,0,0,.3), rgba(0,0,0,0)); filter: blur(5px); transform: translateX(-50%); pointer-events: none; }
+  .box3d-hint { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: 12px; color: var(--muted); pointer-events: none; }
+
   /* desktop: two equal columns; the frame follows the photo's orientation —
      landscape photos get a 3:2 frame, portrait photos 2:3 — so a pair of the same orientation lines up exactly */
   @media (min-width: 901px) {
@@ -335,6 +359,8 @@ const projects = {
     gallery: [
       [{ img: 'relaxika-logo-patterns.png', r: 2, cap: 'Relaxika logotype and the four brand patterns', bg: '#fff', wide: true,
          text: 'The logotype was designed to convey the idea of a balance of temperatures. The brand colours are built into the mark and reflect the shift from warm to cold and back — a reference to what the products do. Four patterns were developed from the same brand colours, each one visually supporting the idea of thermal regulation. They are used across different types of packaging, from thermoses to cooler bags.' }],
+      [{ box: { front: 'relaxika-box-front.webp', back: 'relaxika-box-back.webp', right: 'relaxika-box-right.webp', left: 'relaxika-box-left.webp', top: 'relaxika-box-top.png', bottom: 'relaxika-box-bottom.png' },
+         w: 635, h: 2000, d: 635, lit: 'front back top bottom', cap: 'Thermos packaging, series 102: a box that can be turned to see every side' }],
       [[1.53, 'Thermos series 101 and 102: zigzag and circles', 'relaxika-1-1.jpg', true], [1.6, 'Thermos series 201 and 301: squares and stripes', 'relaxika-1-2.jpg', true]],
       [[1.94, 'Thermal mug packaging in navy and cream', 'relaxika-2.jpg', true], [1.43, 'Kitchen knife packaging', 'relaxika-3.jpg', true]],
     ],
@@ -349,6 +375,7 @@ const projects = {
         ['Решение', 'Айдентика построена на идее гармонии и баланса. Цветовая система отсылает к терморегуляции, от сохранения холода до удержания тепла, и дополнена простыми геометрическими паттернами.'],
         ['Результат', 'Запущено 5 серий термосов, а также термосумки, аккумуляторы холода и аксессуары. Продажи термосов превысили план первого года и с тех пор идут по плану.'],
       ],
+      caps: { 'Thermos packaging, series 102: a box that can be turned to see every side': 'Упаковка термоса 102 серии: коробку можно повернуть и рассмотреть со всех сторон' },
       texts: {
         'relaxika-logo-patterns.png': 'Логотип был разработан так, чтобы передавать идею баланса температур. В основу знака заложены фирменные цвета бренда, отражающие переход от тепла к холоду и обратно — отсылая к основной функции продуктов. На основе фирменных цветов бренда были разработаны четыре паттерна, каждый из которых визуально поддерживает идею терморегуляции. Они используются на разных типах упаковки — от термосов до сумок-холодильников.',
       },
@@ -620,8 +647,14 @@ const frame = ([r, capEn, img, o]) => {
 /* a row item is a frame, an array of frames = a stack in one column, or { text, img, r, cap, bg } = image + text side by side */
 const pair = ({ text, img, r, cap, bg, wide }) =>
   `<div class="pair${wide ? ' wide' : ''}"><figure class="ph has-img" style="--r:${r}${bg ? ';background:' + bg : ''}"><img loading="lazy" src="/assets/img/${img}?v=${ASSET_V}" alt="${trc(cap || '')}"></figure><div class="pair-text"><p>${(tr.texts && tr.texts[img]) || text}</p></div></div>`;
+/* { box: { front, back, right, left, top, bottom }, w, h, d, cap } = a packaging box the visitor can turn;
+   the six values are face images, w / h / d the proportions of the box (any unit);
+   lit: 'front back ...' names the faces that also get brighter when they turn to the light (light-coloured faces) */
+const box = ({ box: f, w, h, d, cap, lit = '' }) =>
+  `<div class="box3d" style="--w:${w};--h:${h};--d:${d}" role="img" aria-label="${trc(cap || '')}"><div class="box3d-shadow"></div><div class="box3d-body">${Object.keys(f).map(k =>
+    `<div class="box3d-face f-${k}${lit.split(' ').includes(k) ? ' lit' : ''}"><img src="/assets/img/${f[k]}?v=${ASSET_V}" alt="" draggable="false"><i></i></div>`).join('')}</div><span class="box3d-hint">${RU ? 'Потяните, чтобы повернуть' : 'Drag to rotate'}</span></div>`;
 const rows = gallery => gallery.map(row => `<div class="row reveal">${row.map(item =>
-  Array.isArray(item) ? (Array.isArray(item[0]) ? `<div class="stack">${item.map(frame).join('')}</div>` : frame(item)) : pair(item)).join('')}</div>`).join('');
+  Array.isArray(item) ? (Array.isArray(item[0]) ? `<div class="stack">${item.map(frame).join('')}</div>` : frame(item)) : item.box ? box(item) : pair(item)).join('')}</div>`).join('');
 if (p.gallery) blocks.push(`<div class="gallery">${rows(p.gallery)}</div>`);
 if (p.note && p.noteAfter) blocks.push(`<p class="note reveal">${p.note}</p>`);
 /* galleryAfter: extra rows shown after the note */
@@ -635,6 +668,61 @@ const i = order.indexOf(key);
 const prev = order[(i - 1 + order.length) % order.length], next = order[(i + 1) % order.length];
 document.getElementById('nextprev').innerHTML = [[prev, RU ? '← Предыдущий' : '← Previous'], [next, RU ? 'Следующий →' : 'Next →']].map(([k, lab]) =>
   `<a class="np reveal" href="${k}/"><div class="frame ph"><img loading="lazy" src="/assets/img/${projects[k].card || 'covers/' + k + '.jpg'}" alt="${shortTitle(k)}"></div><div class="lab"><b>${shortTitle(k)}</b><span>${lab}</span></div></a>`).join('');
+
+/* box3d: drag to turn it (with inertia), it spins slowly while nobody touches it, and the shading of the faces
+   and the shadow under the box follow the turn. A mouse also tilts it; a finger only turns it, so the page still scrolls. */
+document.querySelectorAll('.box3d').forEach(el => {
+  const body = el.querySelector('.box3d-body'), shadow = el.querySelector('.box3d-shadow');
+  const cs = getComputedStyle(el), depth = parseFloat(cs.getPropertyValue('--d')) / parseFloat(cs.getPropertyValue('--w'));
+  const faces = [['front', 0, 0, 1], ['back', 0, 0, -1], ['right', 1, 0, 0], ['left', -1, 0, 0], ['top', 0, -1, 0], ['bottom', 0, 1, 0]]
+    .map(([c, x, y, z]) => { const face = el.querySelector('.f-' + c); return face && { shade: face.querySelector('i'), img: face.classList.contains('lit') && face.querySelector('img'), n: [x, y, z] }; }).filter(Boolean);
+  const LIGHT = [-0.35, -0.45, 0.82];            // direction towards the light: left, up, in front of the box
+  const REST = -12, SPIN = 0.012;                // resting tilt in degrees; idle spin in degrees per millisecond
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tilt = v => Math.max(-55, Math.min(55, v));
+  let ry = -32, rx = REST, vy = 0, dragging = false, lastX = 0, lastY = 0, lastT = 0, idleAt = 0, visible = false, raf = 0, prev = 0;
+  const draw = () => {
+    body.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    const a = rx * Math.PI / 180, b = ry * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+    faces.forEach(f => {
+      const [x, y, z] = f.n, x1 = x * cb + z * sb, z1 = -x * sb + z * cb, y2 = y * ca - z1 * sa, z2 = y * sa + z1 * ca;
+      const light = Math.max(0, x1 * LIGHT[0] + y2 * LIGHT[1] + z2 * LIGHT[2]);
+      f.shade.style.opacity = (0.34 * Math.pow(1 - light, f.img ? 2.6 : 1.6)).toFixed(3);
+      if (f.img) f.img.style.filter = `brightness(${(1 + 0.05 * light).toFixed(3)})`;
+    });
+    shadow.style.transform = `translateX(-50%) scaleX(${((Math.abs(cb) + Math.abs(sb) * depth) / 1.2).toFixed(3)})`;
+    shadow.style.opacity = Math.max(0, Math.min(1, 1 - rx / 20)).toFixed(2);
+  };
+  const tick = t => {
+    const dt = Math.min(50, prev ? t - prev : 16); prev = t;
+    if (!dragging) {
+      if (Math.abs(vy) > 0.003) { ry += vy * dt; vy *= Math.pow(0.95, dt / 16); idleAt = t + 900; }
+      else if (t > idleAt) { if (!still) ry += SPIN * Math.min(1, (t - idleAt) / 1500) * dt; rx += (REST - rx) * Math.min(1, dt / 500); }
+    }
+    draw();
+    raf = visible ? requestAnimationFrame(tick) : 0;
+  };
+  el.addEventListener('pointerdown', e => {
+    dragging = true; vy = 0; lastX = e.clientX; lastY = e.clientY; lastT = performance.now();
+    el.classList.add('drag'); try { el.setPointerCapture(e.pointerId); } catch (x) {}
+  });
+  el.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const now = performance.now(), dt = Math.max(1, now - lastT), turn = (e.clientX - lastX) * 0.45;
+    ry += turn; vy = 0.7 * turn / dt + 0.3 * vy;
+    if (e.pointerType === 'mouse') rx = tilt(rx - (e.clientY - lastY) * 0.3);
+    lastX = e.clientX; lastY = e.clientY; lastT = now;
+  });
+  const release = () => {
+    if (!dragging) return;
+    dragging = false; el.classList.remove('drag');
+    if (performance.now() - lastT > 90) vy = 0;   // the pointer stopped before letting go: no throw
+    idleAt = performance.now() + 2200;
+  };
+  el.addEventListener('pointerup', release); el.addEventListener('pointercancel', release);
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible && !raf) { prev = 0; raf = requestAnimationFrame(tick); } }).observe(el);
+  draw();
+});
 
 /* reveal on scroll */
 const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -10% 0px' });
