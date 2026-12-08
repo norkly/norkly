@@ -133,6 +133,8 @@
     /* wide pair: the image spans both columns and the text goes under it */
     .pair.wide figure, .pair.wide .pair-text { grid-column: 1 / -1; }
     .pair.wide .pair-text { align-self: start; max-width: 64ch; padding: 12px 8px 28px; }
+    /* solo: a paragraph of its own between image rows, across both columns */
+    .pair-text.solo { grid-column: 1 / -1; align-self: start; max-width: 64ch; padding: 40px 8px 36px; }
     /* a stack of frames in one column stretches to the height of the frame beside it */
     .stack { display: flex; flex-direction: column; gap: var(--gap); align-self: stretch; }
     .stack figure { flex: 1 1 0; aspect-ratio: auto; min-height: 0; }
@@ -201,6 +203,7 @@
     .pair figure { aspect-ratio: var(--r); }
     .pair figure img { object-fit: contain; }
     .pair-text p { margin: 16px 0 8px; font-size: 16px; line-height: 1.5; color: #2b2b2b; }
+    .pair-text.solo { flex: 1 1 100%; padding: 12px 0; }
     .list { columns: 1; }
     .nextprev { grid-template-columns: 1fr; }
   }
@@ -237,7 +240,7 @@
 <div class="bottom">
   <section class="about">
     <div>
-      <h2><em>Открыта к проектам</em> в штате или на фрилансе</h2>
+      <h2><em>Открыта к работе</em> в штате или на фрилансе</h2>
       <p class="where">Живу в Белграде, Сербия</p>
     </div>
     <div class="contacts">
@@ -357,14 +360,22 @@ const projects = {
       ['Solution', 'An identity rooted in harmony and balance, with a colour system referencing thermal regulation — from cold preservation to heat retention — supported by simple geometric patterns.'],
       ['Result', '5 thermos series launched, plus cooler bags, thermal elements and accessories. Thermos sales exceeded first-year targets and stayed on track since.'],
     ],
-    galleryAfter: [ [[1.44, 'Cold and heat pack with the zigzag pattern', 'relaxika-cold-pack.jpg', true], [1.5, 'Cooler bag hang tag, front and back', 'relaxika-tag.jpg', true]] ],
     gallery: [
       [{ img: 'relaxika-logo-patterns.png', r: 2, cap: 'Relaxika logotype and the four brand patterns', bg: '#fff', wide: true,
          text: 'The logotype was designed to convey the idea of a balance of temperatures. The brand colours are built into the mark and reflect the shift from warm to cold and back — a reference to what the products do. Four patterns were developed from the same brand colours, each one visually supporting the idea of thermal regulation. They are used across different types of packaging, from thermoses to cooler bags.' }],
+      [[1.53, 'Thermos series 101 and 102: zigzag and circles', 'relaxika-1-1.jpg', true], [1.5, 'Thermos series 201 and 301: squares and stripes', 'relaxika-1-2.jpg', true]],
+      [{ say: 'Four thermos series came first. They use all of the brand patterns, and their warm colours underline the main benefit: keeping heat for a long time.', id: 'series' }],
       [{ box: { front: 'relaxika-box-front.webp', back: 'relaxika-box-back.webp', right: 'relaxika-box-right.webp', left: 'relaxika-box-left.webp', top: 'relaxika-box-top.png', bottom: 'relaxika-box-bottom.png' },
          w: 635, h: 2000, d: 635, lit: 'front back top bottom', cap: 'Thermos packaging, series 102: a box that can be turned to see every side' }],
-      [[1.53, 'Thermos series 101 and 102: zigzag and circles', 'relaxika-1-1.jpg', true], [1.6, 'Thermos series 201 and 301: squares and stripes', 'relaxika-1-2.jpg', true]],
-      [[1.5, 'Thermal mug packaging in navy and cream', 'relaxika-2.jpg', true], [1.43, 'Kitchen knife packaging', 'relaxika-3.jpg', true]],
+      [[.79, 'Thermos packaging of the 102 series standing on forest moss', 'relaxika-forest-boxes.jpg', true], [.67, 'Hot tea poured from a Relaxika thermos into its cup in the forest', 'relaxika-pouring-tea.jpg', true]],
+      [[1.78, 'Food thermos and a bowl of rice on a stump by a campfire', 'relaxika-campfire.jpg', { nocap: true, wide: true }]],
+      [{ say: 'The thermal mugs are made for a city audience. Their packaging keeps the same structure and pattern logic and takes the colours of the thermoses as its base.', id: 'mugs' }],
+      [[1.78, 'Thermal mug packaging in navy and cream', 'relaxika-mug-boxes.jpg', { nocap: true, wide: true }]],
+      [[1.5, 'Flat dieline of the cream thermal mug packaging', 'relaxika-mug-dieline.jpg', { nocap: true, wide: true }]],
+      [[1.33, 'White thermal mug carried in a hand', 'relaxika-mug-white.jpg', true], [1.5, 'Orange thermal mug on a locker shelf next to a gym bag, dumbbells and headphones', 'relaxika-mug-locker.jpg', true]],
+      [{ say: 'The main zigzag pattern is also used across the rest of the brand’s products, from knives to cooler bags.', id: 'range' }],
+      [[1.43, 'Kitchen knife packaging', 'relaxika-3.jpg', { nocap: true, wide: true }]],
+      [[1.44, 'Cold and heat pack with the zigzag pattern', 'relaxika-cold-pack.jpg', true], [1.5, 'Cooler bag hang tag, front and back', 'relaxika-tag.jpg', true]],
     ],
     ru: {
       cat: 'Айдентика', title: 'Relaxika: смелый бренд термопосуды для активного молодого поколения',
@@ -379,6 +390,9 @@ const projects = {
       ],
       caps: { 'Thermos packaging, series 102: a box that can be turned to see every side': 'Упаковка термоса 102 серии: коробку можно повернуть и рассмотреть со всех сторон' },
       texts: {
+        'series': 'Сначала были разработаны четыре серии термосов. В них использованы все паттерны бренда, а тёплые цвета подчёркивают главное преимущество — долгое сохранение тепла.',
+        'mugs': 'Термокружки рассчитаны на городскую аудиторию. Их упаковка сохраняет ту же структуру и логику паттернов и использует как основу цвета термосов.',
+        'range': 'Основной зигзаг паттерн используется и в остальной продукции бренда, от ножей до термосумок.',
         'relaxika-logo-patterns.png': 'Логотип был разработан так, чтобы передавать идею баланса температур. В основу знака заложены фирменные цвета бренда, отражающие переход от тепла к холоду и обратно — отсылая к основной функции продуктов. На основе фирменных цветов бренда были разработаны четыре паттерна, каждый из которых визуально поддерживает идею терморегуляции. Они используются на разных типах упаковки — от термосов до сумок-холодильников.',
       },
     },
@@ -598,7 +612,7 @@ const order = ['retail', 'mamoy', 'relaxika', 'polyatus', 'hotdog', 'sungir', 'b
 
 /* ---------- render ---------- */
 /* bump ASSET_V whenever image files are replaced under the same name, so browsers drop the cached copy */
-const ASSET_V = '23';
+const ASSET_V = '25';
 const id = 'comet';
 const base = projects[id] || projects[order[0]];
 const key = projects[id] ? id : order[0];
@@ -655,8 +669,10 @@ const pair = ({ text, img, r, cap, bg, wide }) =>
 const box = ({ box: f, w, h, d, cap, lit = '' }) =>
   `<div class="box3d" style="--w:${w};--h:${h};--d:${d}" role="img" aria-label="${trc(cap || '')}"><div class="box3d-shadow"></div><div class="box3d-body">${Object.keys(f).map(k =>
     `<div class="box3d-face f-${k}${lit.split(' ').includes(k) ? ' lit' : ''}"><img src="/assets/img/${f[k]}?v=${ASSET_V}" alt="" draggable="false"><i></i></div>`).join('')}</div><span class="box3d-hint">${RU ? 'Потяните, чтобы повернуть' : 'Drag to rotate'}</span></div>`;
+/* { say: 'text', id } = a paragraph of its own between image rows; its Russian version is ru.texts[id] */
+const say = ({ say: text, id }) => `<div class="pair-text solo"><p>${(tr.texts && tr.texts[id]) || text}</p></div>`;
 const rows = gallery => gallery.map(row => `<div class="row reveal">${row.map(item =>
-  Array.isArray(item) ? (Array.isArray(item[0]) ? `<div class="stack">${item.map(frame).join('')}</div>` : frame(item)) : item.box ? box(item) : pair(item)).join('')}</div>`).join('');
+  Array.isArray(item) ? (Array.isArray(item[0]) ? `<div class="stack">${item.map(frame).join('')}</div>` : frame(item)) : item.box ? box(item) : item.say ? say(item) : pair(item)).join('')}</div>`).join('');
 if (p.gallery) blocks.push(`<div class="gallery">${rows(p.gallery)}</div>`);
 if (p.note && p.noteAfter) blocks.push(`<p class="note reveal">${p.note}</p>`);
 /* galleryAfter: extra rows shown after the note */
